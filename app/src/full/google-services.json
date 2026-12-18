@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "857754365963",
+    "project_id": "ai-projector-remote",
+    "storage_bucket": "ai-projector-remote.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:857754365963:android:0c7f51d50acfc76013d70e",
+        "android_client_info": {
+          "package_name": "com.boat.cinehead"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAjnfy1rO_ZbKakAdWUJ86n8G0YzcSWhjc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

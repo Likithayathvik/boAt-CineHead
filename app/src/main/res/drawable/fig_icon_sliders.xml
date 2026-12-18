@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 3:1153 'Icon/sliders' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3.67,7.33L12.83,7.33M16.5,7.33L18.33,7.33M3.67,14.67L5.5,14.67M9.17,14.67L18.33,14.67"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M16.5,7.33C16.5,8.341 15.681,9.16 14.67,9.16C13.659,9.16 12.84,8.341 12.84,7.33C12.84,6.319 13.659,5.5 14.67,5.5C15.681,5.5 16.5,6.319 16.5,7.33"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.16,14.67C9.16,15.681 8.341,16.5 7.33,16.5C6.319,16.5 5.5,15.681 5.5,14.67C5.5,13.659 6.319,12.84 7.33,12.84C8.341,12.84 9.16,13.659 9.16,14.67"/>
+</vector>

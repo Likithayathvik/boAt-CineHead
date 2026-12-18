@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 94:19739 'Icon/mail' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M5.5,5.5L16.5,5.5C17.605,5.5 18.5,6.395 18.5,7.5L18.5,14.5C18.5,15.605 17.605,16.5 16.5,16.5L5.5,16.5C4.395,16.5 3.5,15.605 3.5,14.5L3.5,7.5C3.5,6.395 4.395,5.5 5.5,5.5"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M4,7L11,12L18,7"/>
+</vector>

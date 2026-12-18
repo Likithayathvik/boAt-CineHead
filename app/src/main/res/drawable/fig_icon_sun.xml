@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 3:1679 'Icon/sun' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M14.67,11C14.67,13.027 13.027,14.67 11,14.67C8.973,14.67 7.33,13.027 7.33,11C7.33,8.973 8.973,7.33 11,7.33C13.027,7.33 14.67,8.973 14.67,11"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M11,1.83L11,3.67M11,18.33L11,20.17M1.83,11L3.67,11M18.33,11L20.17,11M4.58,4.58L5.96,5.96M16.04,16.04L17.42,17.42M4.58,17.42L5.96,16.04M16.04,5.96L17.42,4.58"/>
+</vector>

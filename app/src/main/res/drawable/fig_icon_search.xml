@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 3:1255 'Icon/search' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M15.58,10.08C15.58,13.118 13.118,15.58 10.08,15.58C7.042,15.58 4.58,13.118 4.58,10.08C4.58,7.042 7.042,4.58 10.08,4.58C13.118,4.58 15.58,7.042 15.58,10.08"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M18.33,18.33L14.67,14.67"/>
+</vector>

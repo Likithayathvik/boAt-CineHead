@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App logo (17 Dec 2026): Cinehead_Circular_Projection_iOS_1024, scaled into the 72dp safe circle
+     of the 108dp adaptive icon so the round mask never cuts the projector. Background = the logo's edge colour. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/cinehead_app_logo"
+    android:insetLeft="16.67%"
+    android:insetTop="16.67%"
+    android:insetRight="16.67%"
+    android:insetBottom="16.67%" />

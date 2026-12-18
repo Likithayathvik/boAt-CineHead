@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 3:1147 'Icon/remote' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M11,1.83C13.027,1.83 14.67,3.473 14.67,5.5L14.67,16.5C14.67,18.527 13.027,20.17 11,20.17C8.973,20.17 7.33,18.527 7.33,16.5L7.33,5.5C7.33,3.473 8.973,1.83 11,1.83"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12.375,7.33C12.375,8.089 11.759,8.705 11,8.705C10.241,8.705 9.625,8.089 9.625,7.33C9.625,6.571 10.241,5.955 11,5.955C11.759,5.955 12.375,6.571 12.375,7.33"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.17,12.83L12.83,12.83M9.17,16.5L12.83,16.5"/>
+</vector>

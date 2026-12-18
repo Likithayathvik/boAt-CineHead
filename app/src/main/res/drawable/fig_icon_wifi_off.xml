@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 3:1549 'Icon/wifi-off' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M1.83,8.25C4.35,6 7.62,4.75 11,4.75C14.38,4.75 17.65,6 20.17,8.25M5.04,11.46C6.7,10.04 8.82,9.26 11,9.26C13.18,9.26 15.3,10.04 16.96,11.46M8.25,14.67C9.04,14.07 10.01,13.75 11,13.75C11.99,13.75 12.96,14.07 13.75,14.67M2.75,2.75L19.25,19.25"/>
+</vector>

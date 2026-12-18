@@ -1,0 +1,4 @@
+# Copy into local.properties (next to settings.gradle.kts) before building CineHead full,
+# and add sdk.dir=<your Android SDK folder>.
+# boAt Unified App login + profile server (test server). No API key needed.
+boat.unifiedAuthBaseUrl=https://dev-unified-api.boat-lifestyle.com/v1

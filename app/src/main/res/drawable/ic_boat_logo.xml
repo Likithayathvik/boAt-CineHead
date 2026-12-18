@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- boAt logo (red boat), traced from "boat icon.png". -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="34dp"
+    android:height="40dp"
+    android:viewportWidth="111"
+    android:viewportHeight="130">
+    <path android:fillColor="#ED1C24" android:pathData="M57,2 L23,95 L83,75 Z" />
+    <path android:fillColor="#ED1C24" android:pathData="M2,99 L109,99 L96,128 L17,128 Z" />
+</vector>

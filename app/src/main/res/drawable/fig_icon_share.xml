@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 90:19274 'Icon/share' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M18.3,5.5C18.3,6.77 17.27,7.8 16,7.8C14.73,7.8 13.7,6.77 13.7,5.5C13.7,4.23 14.73,3.2 16,3.2C17.27,3.2 18.3,4.23 18.3,5.5"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8.3,11C8.3,12.27 7.27,13.3 6,13.3C4.73,13.3 3.7,12.27 3.7,11C3.7,9.73 4.73,8.7 6,8.7C7.27,8.7 8.3,9.73 8.3,11"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M18.3,16.5C18.3,17.77 17.27,18.8 16,18.8C14.73,18.8 13.7,17.77 13.7,16.5C13.7,15.23 14.73,14.2 16,14.2C17.27,14.2 18.3,15.23 18.3,16.5"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,9.9L14,6.6M8,12.1L14,15.4"/>
+</vector>

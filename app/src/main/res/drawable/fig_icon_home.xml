@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 3:1218 'Icon/home' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3.67,10.08L11,3.67L18.33,10.08L18.33,18.33L13.75,18.33L13.75,12.83L8.25,12.83L8.25,18.33L3.67,18.33L3.67,10.08"/>
+</vector>

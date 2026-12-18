@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Checkbox on (20x20), fill #EE2831, white tick -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="20dp" android:viewportWidth="20" android:viewportHeight="20">
+    <path android:pathData="M4,0H16A4,4 0,0 1,20 4V16A4,4 0,0 1,16 20H4A4,4 0,0 1,0 16V4A4,4 0,0 1,4 0Z" android:fillColor="#EE2831"/>
+    <path android:pathData="M5,10.8134L6.97387,13.1099C7.1575,13.3235 7.48128,13.3434 7.68961,13.1537L15,6.5" android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round"/>
+</vector>

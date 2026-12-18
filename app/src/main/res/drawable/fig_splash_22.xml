@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 3:936 'Frame=22' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="80dp" android:height="90dp" android:viewportWidth="80" android:viewportHeight="90">
+    <path android:fillColor="#EF2E39" android:pathData="M68.531,66.344L74.531,67.469L75.719,67.406L76.219,66.406L68.531,66.344Z"/>
+    <path android:fillColor="#EF2E39" android:pathData="M76.719,67.719L63.906,67.531L59.406,55.781L29.969,67.594L72.719,74.656L76.719,67.719Z"/>
+</vector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 3:1865 'Icon/eye' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M1.83,11C1.83,11 5.04,4.58 11,4.58C16.96,4.58 20.17,11 20.17,11C20.17,11 16.96,17.42 11,17.42C5.04,17.42 1.83,11 1.83,11"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M13.75,11C13.75,12.519 12.519,13.75 11,13.75C9.481,13.75 8.25,12.519 8.25,11C8.25,9.481 9.481,8.25 11,8.25C12.519,8.25 13.75,9.481 13.75,11"/>
+</vector>

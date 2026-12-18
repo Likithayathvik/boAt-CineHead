@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 94:19733 'Icon/user' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M14.5,7.5C14.5,9.433 12.933,11 11,11C9.067,11 7.5,9.433 7.5,7.5C7.5,5.567 9.067,4 11,4C12.933,4 14.5,5.567 14.5,7.5"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M4,18.5C5.2,15.3 7.9,13.5 11,13.5C14.1,13.5 16.8,15.3 18,18.5"/>
+</vector>

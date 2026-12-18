@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Checkbox off (21.4 frame shown at 20dp), stroke #4A4A50 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="20dp" android:viewportWidth="21.4" android:viewportHeight="21.4">
+    <path android:pathData="M4.7,0.7H16.7A4,4 0,0 1,20.7 4.7V16.7A4,4 0,0 1,16.7 20.7H4.7A4,4 0,0 1,0.7 16.7V4.7A4,4 0,0 1,4.7 0.7Z" android:strokeColor="#4A4A50" android:strokeWidth="1.4"/>
+    <path android:pathData="M5.7,11.5134L7.67387,13.8099C7.8575,14.0235 8.18128,14.0434 8.38961,13.8537L15.7,7.2" android:strokeColor="#4A4A50" android:strokeWidth="2" android:strokeLineCap="round"/>
+</vector>

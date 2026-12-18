@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 3:1600 'Icon/lock' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="20dp" android:viewportWidth="20" android:viewportHeight="20">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M5.84,9.17L14.16,9.17C15.082,9.17 15.83,9.918 15.83,10.84L15.83,15C15.83,15.922 15.082,16.67 14.16,16.67L5.84,16.67C4.918,16.67 4.17,15.922 4.17,15L4.17,10.84C4.17,9.918 4.918,9.17 5.84,9.17"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6.67,9.17L6.67,6.67C6.67,4.83 8.16,3.33 10,3.33C11.84,3.33 13.33,4.83 13.33,6.67L13.33,9.17"/>
+</vector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 3:1854 'Icon/mic' (exported from the local .fig) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="36dp" android:height="36dp" android:viewportWidth="36" android:viewportHeight="36">
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M18,4.5C20.485,4.5 22.5,6.515 22.5,9L22.5,16.5C22.5,18.985 20.485,21 18,21C15.515,21 13.5,18.985 13.5,16.5L13.5,9C13.5,6.515 15.515,4.5 18,4.5"/>
+    <path android:strokeColor="#F4F2EE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M7.5,16.5C7.5,22.3 12.2,27 18,27C23.8,27 28.5,22.3 28.5,16.5M18,27L18,31.5"/>
+</vector>
