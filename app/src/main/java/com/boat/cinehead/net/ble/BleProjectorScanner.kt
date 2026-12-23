@@ -17,7 +17,10 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -41,6 +44,25 @@ class BleProjectorScanner(context: Context) {
 
     val isBluetoothEnabled: Boolean get() = adapter?.isEnabled == true
 
+    /** Every projector advertisement received by ANY scan of this app, also the reconnect's search
+     *  for the saved projector ([find]). The Discover list is built from this alone, so it shows a
+     *  projector as soon as the phone hears it, and only projectors really heard. */
+    private val _heard = MutableSharedFlow<BleProjector>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val heard: SharedFlow<BleProjector> = _heard
+
+    /** When this app's recent scans started (elapsedRealtime), see [awaitScanSlot]. */
+    private val scanStarts = ArrayDeque<Long>()
+
+    /** Android silently gives an app NO results after 5 scan starts in 30 s. The Discover screen's
+     *  repeated search waits here first; [MAX_SEARCH_STARTS] leaves room for the reconnect's own scans. */
+    suspend fun awaitScanSlot() {
+        while (true) {
+            val wait = synchronized(scanStarts) { scanSlotDelay(scanStarts.toList(), android.os.SystemClock.elapsedRealtime()) }
+            if (wait <= 0) return
+            delay(wait)
+        }
+    }
+
     /** Scans for [windowMs], reporting each projector (again whenever its details change). */
     suspend fun scan(windowMs: Long = SCAN_WINDOW_MS, onFound: (BleProjector) -> Unit) {
         val scanner = scanner() ?: run {
@@ -50,6 +72,10 @@ class BleProjectorScanner(context: Context) {
         // 18 Dec 2026 (debug builds): one line per scan start/stop and per projector first seen,
         // to find why a scan sometimes shows nothing (Pixel 9a). Device id + RSSI only.
         val started = android.os.SystemClock.elapsedRealtime()
+        synchronized(scanStarts) {
+            scanStarts.addLast(started)
+            while (scanStarts.size > 10) scanStarts.removeFirst()
+        }
         var results = 0
         var noPayload = 0
         val seen = HashSet<String>()
@@ -63,6 +89,7 @@ class BleProjectorScanner(context: Context) {
                     if (com.boat.cinehead.BuildConfig.DEBUG && seen.add(projector.deviceId)) {
                         Log.d(TAG, "Scan found ${projector.deviceId} rssi=${projector.rssi} after ${android.os.SystemClock.elapsedRealtime() - started} ms")
                     }
+                    _heard.tryEmit(projector)
                     onFound(projector)
                 }
             }
@@ -121,6 +148,16 @@ class BleProjectorScanner(context: Context) {
     companion object {
         private const val TAG = "BleProjectorScanner"
         const val SCAN_WINDOW_MS = 4000L
+        private const val SCAN_LIMIT_PERIOD_MS = 30_500L
+        private const val MAX_SEARCH_STARTS = 4
+
+        /** How long to wait before another scan may start: 0 while fewer than [MAX_SEARCH_STARTS]
+         *  of [starts] (oldest first) are within the last [SCAN_LIMIT_PERIOD_MS]. */
+        fun scanSlotDelay(starts: List<Long>, now: Long): Long {
+            val recent = starts.filter { now - it < SCAN_LIMIT_PERIOD_MS }
+            if (recent.size < MAX_SEARCH_STARTS) return 0
+            return recent[recent.size - MAX_SEARCH_STARTS] + SCAN_LIMIT_PERIOD_MS - now
+        }
 
         fun requiredPermissions(): Array<String> =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

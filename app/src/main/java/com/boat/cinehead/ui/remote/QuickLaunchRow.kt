@@ -124,10 +124,7 @@ private fun FocusHalf(label: String, modifier: Modifier, onPress: (down: Boolean
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
                     pressed = true
-                    latest(true)
-                    tryAwaitRelease()
-                    latest(false)
-                    pressed = false
+                    try { focusPress { latest(it) } } finally { pressed = false }
                 })
             }
     ) {

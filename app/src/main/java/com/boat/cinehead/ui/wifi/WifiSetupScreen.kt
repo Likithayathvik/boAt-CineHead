@@ -151,9 +151,9 @@ fun WifiSetupScreen(
         FigStatusDialog(
             title = ssid,
             message = "Connected · " + signalWord(network?.signal ?: 4) + " signal · " + securityWord(network?.security ?: SECURITY_WPA) +
-                "\nForgetting it takes the projector offline until you join a network again.",
+                "\nThe projector will leave this network. It may join another saved Wi-Fi network by itself.",
             cancel = "Close", onCancel = { connectedTapped = null },
-            confirm = "Forget network", onConfirm = { connectedTapped = null; viewModel.disconnect(ssid) },
+            confirm = "Disconnect", onConfirm = { connectedTapped = null; viewModel.disconnect(ssid) },
             onDismiss = { connectedTapped = null }
         )
     }
@@ -197,7 +197,7 @@ fun WifiSetupScreen(
         )
         is JoinResult.Disconnected -> FigStatusDialog(
             title = "Disconnected",
-            message = "The projector is no longer connected to ${result.ssid}.",
+            message = disconnectedMessage(result.ssid, result.joinedSsid),
             confirm = "OK", onConfirm = { viewModel.dismissResult() },
             onDismiss = { viewModel.dismissResult() }
         )
@@ -301,7 +301,7 @@ private fun JoinSheet(target: JoinTarget, onDismiss: () -> Unit, onJoin: (ssid: 
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     val needsPassword = security != SECURITY_OPEN
-    val valid = ssid.isNotEmpty() && (!needsPassword || password.length in 8..63)
+    val valid = ssid.isNotEmpty() && isValidWifiPassword(security, password)
     val close = { password = ""; onDismiss() }
 
     FigSheet(if (target.manual) "Add network" else target.ssid, onDismiss = close, secure = true) {

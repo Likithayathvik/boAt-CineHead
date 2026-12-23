@@ -134,7 +134,28 @@ fun DiscoveryScreen(
         }
     }
 
-    LaunchedEffect(Unit) { viewModel.refreshReadiness() }
+    // Search only while this screen is really in front (also after coming back from another app).
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_START) viewModel.setVisible(true)
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) viewModel.setVisible(false)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer) // replays ON_START when already started
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            viewModel.setVisible(false)
+        }
+    }
+    /** Nothing heard for a while: say what to check, the search goes on. */
+    var searchingLong by remember { mutableStateOf(false) }
+    LaunchedEffect(isScanning) {
+        searchingLong = false
+        if (isScanning) {
+            kotlinx.coroutines.delay(20_000L)
+            searchingLong = true
+        }
+    }
 
     val connected = connectionState as? ConnectionState.Connected
     val isConnecting = connectionState is ConnectionState.Connecting
@@ -192,7 +213,8 @@ fun DiscoveryScreen(
             header = header,
             title = if (isConnecting) "Connecting to\nyour projector…" else "Looking for\nprojectors…",
             titleStyle = EmptyTitle36,
-            body = "Keep the projector switched on and nearby. This only takes a few seconds.",
+            body = if (searchingLong) "Still looking. Check that the projector is switched on and close to your phone."
+                else "Keep the projector switched on and nearby. This only takes a few seconds.",
             button = if (isConnecting) "Connecting…" else "Scanning…",
             buttonEnabled = false,
             onButton = {},
@@ -230,7 +252,14 @@ fun DiscoveryScreen(
     }
 
     // Figma "Overlay · Scanning projectors" (98:29630), for a scan the user started from the list.
-    LaunchedEffect(isScanning) { if (!isScanning) manualScan = false }
+    // The popup covers the first scan only; checking for projectors not heard yet goes on quietly.
+    LaunchedEffect(isScanning, manualScan) {
+        if (!isScanning) manualScan = false
+        else if (manualScan) {
+            kotlinx.coroutines.delay(BleProjectorScanner.SCAN_WINDOW_MS)
+            manualScan = false
+        }
+    }
     if (manualScan && isScanning && devices.isNotEmpty() && connected == null && !isConnecting) {
         com.boat.cinehead.ui.common.FigStatusDialog(
             title = "Scanning", message = "Looking for CineHead projectors nearby.", spinner = true,

@@ -162,6 +162,9 @@ class ProjectorConnectionManager(
     /** A connect to the saved projector that started on its own (app foreground, Bluetooth on). */
     private var autoConnectJob: Job? = null
 
+    /** Listens for the saved projector after its link was lost, see [watchForReturn]. */
+    private var returnWatchJob: Job? = null
+
     /** True while [autoConnectJob] runs. The Discovery screen keeps Connect enabled then, so the
      *  user can pick another projector instead of waiting for the saved one (which may be off). */
     private val _autoConnecting = MutableStateFlow(false)
@@ -539,6 +542,7 @@ class ProjectorConnectionManager(
             reconnectJob = null
             Log.i(TAG, "Link lost after the projector's power menu - switched off, not reconnecting")
             _state.value = ConnectionState.Disconnected
+            watchForReturn() // "Restart" in that menu
             return
         }
         val saved = lastConnectedStore.lastConnected
@@ -631,6 +635,40 @@ class ProjectorConnectionManager(
     private fun reportLost() {
         // The next app foreground (or Bluetooth turning on) tries the saved projector again.
         _state.value = ConnectionState.Lost("Connection to projector lost.")
+        watchForReturn()
+    }
+
+    /**
+     * 23 Dec 2026: a projector restart takes longer (E1: ~2 min) than the reconnect tries
+     * ([RECONNECT_BUDGET_MS]), and the phone then stayed disconnected with the projector back in the
+     * list. While the app is visible, keep listening for the saved projector for up to
+     * [RETURN_WATCH_MS] and connect once it is heard. Ends when connected (also to another
+     * projector), after the user's Disconnect / Forget, or when only an update would help.
+     */
+    private fun watchForReturn() {
+        returnWatchJob?.cancel()
+        returnWatchJob = scope.launch {
+            val giveUpAt = SystemClock.elapsedRealtime() + RETURN_WATCH_MS
+            Log.i(TAG, "Watching for the projector to come back")
+            while (SystemClock.elapsedRealtime() < giveUpAt) {
+                awaitForeground()
+                val now = _state.first { it !is ConnectionState.Connecting && it !is ConnectionState.Reconnecting }
+                if (now is ConnectionState.Connected || now is ConnectionState.Busy || userDisconnected) return@launch
+                if (now is ConnectionState.Error && !isRetryable(now.message)) return@launch
+                val saved = lastConnectedStore.lastConnected ?: return@launch
+                if (BleProjectorScanner.hasPermissions(appContext) && scanner.isBluetoothEnabled) {
+                    scanner.awaitScanSlot()
+                    if (scanner.find(saved.deviceId, FIND_TIMEOUT_MS) != null) {
+                        Log.i(TAG, "The projector is back - connecting")
+                        autoConnectIfIdle()
+                        autoConnectJob?.join()
+                        continue
+                    }
+                }
+                delay(RECONNECT_RETRY_DELAY_MS)
+            }
+            Log.i(TAG, "The projector didn't come back - stopped watching")
+        }
     }
 
     /** Closes the link locally (no "lost" message shown). The session (Key #2) and the Bluetooth
@@ -709,6 +747,8 @@ class ProjectorConnectionManager(
         private const val BLUETOOTH_WAIT_TIMEOUT_MS = 120_000L
         /** Once Bluetooth is on, how long to keep retrying the connect itself (a few scans). */
         private const val RECONNECT_BUDGET_MS = 30_000L
+        /** How long to keep listening for a lost projector while the app is visible (a restart: ~2 min). */
+        private const val RETURN_WATCH_MS = 300_000L
         /** Retrying in the background: long enough to cover a projector reboot. */
         private const val BACKGROUND_RECONNECT_BUDGET_MS = 90_000L
         private const val RECONNECT_RETRY_DELAY_MS = 1500L

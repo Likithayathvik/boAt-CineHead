@@ -20,7 +20,9 @@ data class WifiNetwork(val ssid: String, val security: String, val signal: Int) 
 sealed class JoinResult {
     data class Connected(val ssid: String, val ip: String) : JoinResult()
     data class Failed(val ssid: String, val message: String, val wrongPassword: Boolean) : JoinResult()
-    data class Disconnected(val ssid: String) : JoinResult()
+    /** [joinedSsid]: the saved network the projector joined by itself right after leaving [ssid];
+     *  "" = joined one whose name it can't read; null = it stayed off Wi-Fi (or an older CineAgent). */
+    data class Disconnected(val ssid: String, val joinedSsid: String? = null) : JoinResult()
     data class DisconnectFailed(val ssid: String, val message: String) : JoinResult()
 }
 
@@ -42,6 +44,27 @@ data class WifiSetupUiState(
 const val SECURITY_OPEN = "OPEN"
 const val SECURITY_WPA = "WPA"
 const val SECURITY_SAE = "SAE"
+
+/** Review #37 (22 Dec 2026): WPA3 password limit. The standard allows longer, but the projector's
+ *  Android (E1, Android 13) refuses anything over 63 - checked 22 Dec 2026. */
+const val SAE_PASSWORD_MAX = 63
+private val HEX_KEY = Regex("[0-9a-fA-F]{64}")
+
+/** Review #37: whether [password] can be sent for a network of [security]. WPA/WPA2: 8-63
+ *  characters, or the 64-character hex key some routers show (it used to be refused); WPA3:
+ *  8-[SAE_PASSWORD_MAX]; open: anything. Same rule as CineAgent's WifiProvisioner. */
+fun isValidWifiPassword(security: String, password: String): Boolean = when (security) {
+    SECURITY_OPEN -> true
+    SECURITY_SAE -> password.length in 8..SAE_PASSWORD_MAX
+    else -> password.length in 8..63 || HEX_KEY.matches(password)
+}
+
+/** Second review #28 (23 Dec 2026): text of the "Disconnected" popup. */
+fun disconnectedMessage(ssid: String, joinedSsid: String?): String = when {
+    joinedSsid == null -> "The projector is no longer connected to $ssid."
+    joinedSsid.isBlank() -> "Disconnected from $ssid. The projector is now connected to another saved Wi-Fi network."
+    else -> "Disconnected from $ssid. The projector is now connected to $joinedSsid."
+}
 
 /**
  * Wi-Fi setup of the connected projector, over the paired Bluetooth link: CineAgent's
@@ -159,7 +182,8 @@ class WifiSetupViewModel(private val connectionManager: ProjectorConnectionManag
             val response = connectionManager.executor?.queryWithTimeout("WIFI_DISCONNECT", emptyMap(), DISCONNECT_TIMEOUT_MS)
             val result = when {
                 response == null -> JoinResult.DisconnectFailed(ssid, "No answer from the projector. Check its Wi-Fi status.")
-                response.optString("status") == "SUCCESS" -> JoinResult.Disconnected(ssid)
+                response.optString("status") == "SUCCESS" ->
+                    JoinResult.Disconnected(ssid, if (response.has("joinedSsid")) response.optString("joinedSsid") else null)
                 else -> JoinResult.DisconnectFailed(ssid, response.optString("message", "Couldn't disconnect from $ssid"))
             }
             _state.update { it.copy(disconnecting = null, result = result) }
@@ -177,7 +201,8 @@ class WifiSetupViewModel(private val connectionManager: ProjectorConnectionManag
         /** CineAgent may spend up to 6 s turning Wi-Fi on, 8 s handing the network to its helper
          *  and 30 s waiting for the join; this covers all three. */
         private const val JOIN_TIMEOUT_MS = 50_000L
-        /** CineAgent waits up to 10 s for the projector to drop off Wi-Fi (+ 8 s for its helper). */
+        /** CineAgent waits up to 10 s for the projector to drop off Wi-Fi (+ 8 s for its helper),
+         *  then watches 5 s for it joining another saved network. */
         private const val DISCONNECT_TIMEOUT_MS = 25_000L
     }
 }

@@ -325,7 +325,11 @@ class BleTransport private constructor(
     }
 
     /** After [BluetoothGattCallback.onServiceChanged]: discover again, take the new RX / TX and
-     *  turn notifications back on. The encrypted session itself is unaffected. */
+     *  turn notifications back on. If only another app's service changed, the encrypted session goes
+     *  on. If CineAgent itself restarted (update, crash), the link stays up but the new CineAgent
+     *  doesn't know our session: 23 Dec 2026, every command failed for 40 s until the heartbeat gave
+     *  up. So when our service is gone, or a PING after re-subscribing gets no answer, the link is
+     *  ended here and the normal reconnect logs in again. */
     private suspend fun resubscribe() {
         val g = gatt ?: return
         if (gattOp { it.discoverServices() } != BluetoothGatt.GATT_SUCCESS) {
@@ -334,6 +338,7 @@ class BleTransport private constructor(
         }
         val service = g.getService(BleProtocol.SERVICE_UUID) ?: run {
             Log.w(TAG, "Re-subscribe: CineAgent service gone")
+            dropDeadSession("CineAgent stopped")
             return
         }
         val tx = service.getCharacteristic(BleProtocol.TX_UUID) ?: return
@@ -346,6 +351,15 @@ class BleTransport private constructor(
         }
         val status = gattOp { writeDescriptor(it, cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) }
         Log.i(TAG, "Re-subscribe after service change: status=$status")
+        if (sendCommand("PING", timeoutMs = SESSION_CHECK_MS) == null) dropDeadSession("no answer on the old session")
+    }
+
+    /** The link is still up but our session isn't: report it as closed, so a new login follows. */
+    private fun dropDeadSession(reason: String) {
+        if (!connected || closedByUser) return
+        Log.w(TAG, "Session lost ($reason) - connecting again")
+        teardown()
+        onClosed?.invoke()
     }
 
     private fun teardown() {
@@ -463,6 +477,8 @@ class BleTransport private constructor(
         private const val ATTEMPTS = 3 // 15 Dec 2026: M1 Plus Bluetooth sometimes stalls ~10 s after connecting; a 3rd try gets through
         /** How long a command waits for its reply before "Command timed out". */
         private const val TIMEOUT_MS = 10_000L
+        /** One check after CineAgent's service changed: does it still know our session? */
+        private const val SESSION_CHECK_MS = 3_000L
         /** Heartbeat PINGs keep the shorter wait, so a dead link is noticed quickly; CineAgent
          *  answers PING at once, never behind other commands. */
         const val PING_TIMEOUT_MS = 5000L

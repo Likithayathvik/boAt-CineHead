@@ -42,8 +42,8 @@ android {
     productFlavors {
         create("full") {
             dimension = "edition"
-            versionCode = 16
-            versionName = "2.0"
+            versionCode = 17
+            versionName = "2.1"
             buildConfigField("boolean", "LITE", "false")
             // Phone-number + OTP login (boAt account), required before the remote can be used.
             buildConfigField("boolean", "LOGIN_REQUIRED", "true")
@@ -53,8 +53,8 @@ android {
         create("lite") {
             dimension = "edition"
             applicationIdSuffix = ".lite"
-            versionCode = 16
-            versionName = "2.0"
+            versionCode = 17
+            versionName = "2.1"
             versionNameSuffix = "-lite"
             buildConfigField("boolean", "LITE", "true")
             buildConfigField("boolean", "LOGIN_REQUIRED", "false")

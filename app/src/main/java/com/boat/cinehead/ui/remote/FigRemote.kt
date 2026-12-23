@@ -5,6 +5,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.PressGestureScope
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,6 +74,7 @@ import com.boat.cinehead.ui.common.ColorTextInverse
 import com.boat.cinehead.ui.common.ColorTextPrimary
 import com.boat.cinehead.ui.common.ColorTextSecondary
 import com.boat.cinehead.ui.common.FigIcon
+import com.boat.cinehead.ui.common.LocalFigPalette
 import com.boat.cinehead.ui.common.FigRoundAction
 import com.boat.cinehead.ui.common.SectionLabel
 import com.boat.cinehead.ui.theme.FigmaType
@@ -81,14 +83,25 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 // Figma "Remote V1" (111:30471): the remote of the 4-tab app. Every button sends the same tool as
 // the old RemoteControlPad / PlayControlRow / QuickLaunchRow; hold behaviour is copied from there.
 
 private const val HOLD_DELAY_MS = 450L
+/** Mouse mode: an arrow starts moving the pointer after this short wait, only there to rule out a scroll. */
+private const val POINTER_DELAY_MS = 100L
+/** Focus waits this long before it moves: a scroll that starts on it shows itself within ~60 ms. */
+private const val FOCUS_DELAY_MS = 150L
+/** How long a quick tap holds the focus key (the projector turns it into one small step). */
+private const val FOCUS_TAP_MS = 60L
 private const val DPAD_REPEAT_GAP_MS = 40L
 private const val VOLUME_REPEAT_GAP_MS = 100L
-private val Pressed = Color(0x33FFFFFF)
+/** Highlight of a pressed button. Follows the theme: white was invisible on light mode's white buttons. */
+private val Pressed: Color
+    @Composable get() = if (LocalFigPalette.current.isDark) Color(0x33FFFFFF) else Color(0x26000000)
+/** OK is red in both themes: always the white highlight. */
+private val PressedOnAccent = Color(0x33FFFFFF)
 
 /** Tap = one press; held, repeats like the IR remote (each repeat waits for the previous reply). */
 private fun Modifier.repeatPress(label: String, interval: Long, onPress: () -> Job?, setPressed: (Boolean) -> Unit): Modifier =
@@ -114,14 +127,27 @@ private fun Modifier.repeatPress(label: String, interval: Long, onPress: () -> J
             })
         }
 
-/** Tap = one press; held longer than 450 ms the projector keeps the key down until release. */
-private fun Modifier.holdKey(label: String, holdable: () -> Boolean, onTap: () -> Unit, onHold: (Boolean) -> Unit, setPressed: (Boolean) -> Unit): Modifier =
+/** Tap = one press; held longer than 450 ms the projector keeps the key down until release.
+ *  [pointer] (mouse mode's arrows): the hold starts after [POINTER_DELAY_MS] instead - waiting 450 ms
+ *  felt like lag. The projector moves one step at once and repeats only after 300 ms, so a normal
+ *  tap is still one step. */
+private fun Modifier.holdKey(label: String, holdable: () -> Boolean, onTap: () -> Unit, onHold: (Boolean) -> Unit, pointer: () -> Boolean = { false }, setPressed: (Boolean) -> Unit): Modifier =
     this.semantics(mergeDescendants = true) { role = Role.Button; contentDescription = label; onClick { onTap(); true } }
         .pointerInput(Unit) {
             detectTapGestures(onPress = {
                 setPressed(true)
                 if (!holdable()) {
                     if (tryAwaitRelease()) onTap()
+                } else if (pointer()) {
+                    // true = lifted, false = scrolled / slid off, null = still pressed.
+                    when (withTimeoutOrNull(POINTER_DELAY_MS) { tryAwaitRelease() }) {
+                        true -> onTap()
+                        false -> {}
+                        null -> {
+                            onHold(true)
+                            try { tryAwaitRelease() } finally { onHold(false) } // always, or the pointer keeps moving
+                        }
+                    }
                 } else {
                     var holding = false
                     coroutineScope {
@@ -135,12 +161,30 @@ private fun Modifier.holdKey(label: String, holdable: () -> Boolean, onTap: () -
             })
         }
 
-/** Plain press-and-hold (down on press, up on release): the focus rocker. */
+/**
+ * The focus rocker's press. The page scrolls under the thumb right where Focus sits, so nothing is
+ * sent until [FOCUS_DELAY_MS] has shown it is no scroll (23 Dec 2026: 6 scrolls moved the lens).
+ * Scroll or slide-off before that = nothing; quick tap = one small step; hold = down until release.
+ */
+internal suspend fun PressGestureScope.focusPress(onPress: (down: Boolean) -> Unit) {
+    // true = lifted on the button, false = scrolled / slid off, null = still pressed.
+    val released = withTimeoutOrNull(FOCUS_DELAY_MS) { tryAwaitRelease() }
+    if (released == false) return
+    onPress(true)
+    try {
+        if (released == true) delay(FOCUS_TAP_MS) else tryAwaitRelease()
+    } finally {
+        onPress(false) // always, or the lens motor would keep turning
+    }
+}
+
+/** Press-and-hold that ignores scrolling ([focusPress]): the focus rocker. */
 private fun Modifier.downUp(label: String, onPress: (Boolean) -> Unit, setPressed: (Boolean) -> Unit): Modifier =
     this.semantics { role = Role.Button; contentDescription = label }
         .pointerInput(Unit) {
             detectTapGestures(onPress = {
-                setPressed(true); onPress(true); tryAwaitRelease(); onPress(false); setPressed(false)
+                setPressed(true)
+                try { focusPress(onPress) } finally { setPressed(false) }
             })
         }
 
@@ -217,7 +261,9 @@ private fun TouchPad(
     onHoldPress: (String, String) -> Job?,
     onHoldOk: ((Boolean) -> Unit)?,
     onHoldKey: ((String, Boolean) -> Unit)?,
+    mouseOn: Boolean,
 ) {
+    val pointer by rememberUpdatedState(mouseOn)
     Box(Modifier.size(272.dp).background(ColorSurface, CircleShape)) {
         data class Dir(val tool: String, val label: String, val key: String, val align: Alignment, val rot: Float)
         listOf(
@@ -231,7 +277,7 @@ private fun TouchPad(
             val holdPress by rememberUpdatedState(onHoldPress)
             val hold by rememberUpdatedState(onHoldKey)
             val gesture = if (onHoldKey != null) {
-                Modifier.holdKey(d.label, { true }, { press(d.tool, d.label) }, { down -> hold?.invoke(d.key, down) }) { pressed = it }
+                Modifier.holdKey(d.label, { true }, { press(d.tool, d.label) }, { down -> hold?.invoke(d.key, down) }, { pointer }) { pressed = it }
             } else {
                 Modifier.repeatPress(d.label, DPAD_REPEAT_GAP_MS, { holdPress(d.tool, d.label) }) { pressed = it }
             }
@@ -258,7 +304,7 @@ private fun TouchPad(
                 .size(76.dp)
                 .clip(CircleShape)
                 .background(ColorAccent)
-                .background(if (okPressed) Pressed else Color.Transparent)
+                .background(if (okPressed) PressedOnAccent else Color.Transparent)
                 .holdKey("OK", { holdOk != null }, { press("ok", "OK") }, { down -> holdOk?.invoke(down) }) { okPressed = it }
         ) {
             Text("OK", style = FigmaType.Title, color = Color.White)
@@ -381,7 +427,7 @@ fun FigRemoteBody(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
     ) {
-        TouchPad(onPress, onHoldPress, onHoldOk, onHoldKey)
+        TouchPad(onPress, onHoldPress, onHoldOk, onHoldKey, mouseOn)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Key(R.drawable.fig_icon_home, "Home", 72.dp, 56.dp) { onPress("home", "Home") }
